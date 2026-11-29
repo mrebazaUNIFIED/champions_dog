@@ -91,9 +91,9 @@ export function MatchDetailModal({ matchId, onClose }: Props) {
   function renderRoster(team: TournamentTeam) {
     return (
       <div className="flex-1 space-y-2 rounded-xl border border-outline-variant p-3">
-        <div className="flex items-center gap-2 border-b border-outline-variant pb-2">
-          <TeamBadge name={team.name} color={team.color} size={28} />
-          <p className="font-display text-lg text-on-surface">{team.name}</p>
+        <div className="flex min-w-0 items-center gap-2 border-b border-outline-variant pb-2">
+          <TeamBadge name={team.name} color={team.color} size={28} className="shrink-0" />
+          <p className="min-w-0 truncate font-display text-lg text-on-surface">{team.name}</p>
         </div>
         <div className="space-y-1.5">
           {team.playerIds.map((playerId) => {
@@ -185,17 +185,21 @@ export function MatchDetailModal({ matchId, onClose }: Props) {
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-4 rounded-xl border border-outline-variant p-4 sm:gap-6">
-          <div className="flex flex-1 items-center justify-end gap-2">
-            <p className="truncate text-right font-display text-lg text-on-surface sm:text-xl">{homeTeam.name}</p>
-            <TeamBadge name={homeTeam.name} color={homeTeam.color} size={36} className="shrink-0" />
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-outline-variant p-3 sm:flex-row sm:justify-center sm:gap-6 sm:p-4">
+          <div className="flex w-full min-w-0 items-center justify-center gap-2 sm:w-auto sm:flex-1 sm:flex-row-reverse sm:justify-end">
+            <TeamBadge name={homeTeam.name} color={homeTeam.color} size={28} className="shrink-0" />
+            <p className="min-w-0 truncate text-center font-display text-base text-on-surface sm:text-right sm:text-lg md:text-xl">
+              {homeTeam.name}
+            </p>
           </div>
-          <p className="shrink-0 font-display text-4xl text-on-surface">
+          <p className="shrink-0 font-display text-2xl text-on-surface sm:text-4xl">
             {score.home} — {score.away}
           </p>
-          <div className="flex flex-1 items-center gap-2">
-            <TeamBadge name={awayTeam.name} color={awayTeam.color} size={36} className="shrink-0" />
-            <p className="truncate font-display text-lg text-on-surface sm:text-xl">{awayTeam.name}</p>
+          <div className="flex w-full min-w-0 items-center justify-center gap-2 sm:w-auto sm:flex-1">
+            <TeamBadge name={awayTeam.name} color={awayTeam.color} size={28} className="shrink-0" />
+            <p className="min-w-0 truncate text-center font-display text-base text-on-surface sm:text-left sm:text-lg md:text-xl">
+              {awayTeam.name}
+            </p>
           </div>
         </div>
 
