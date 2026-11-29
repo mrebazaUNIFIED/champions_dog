@@ -35,7 +35,7 @@ export const MATCH_STAGE_LABELS: Record<MatchStage, string> = {
   eliminatoria: 'Eliminatoria',
 };
 
-export const KNOCKOUT_ROUND_PRESETS = ['Cuartos de Final', 'Semifinal', 'Tercer puesto', 'Final'];
+export const KNOCKOUT_ROUND_PRESETS = ['Semifinal', 'Tercer puesto', 'Final'];
 
 export interface MatchEvent {
   id: string;
@@ -57,6 +57,8 @@ export interface Match {
   awayTeamId: string;
   status: MatchStatus;
   scheduledAt?: string;
+  refereeId?: string;
+  assistantRefereeId?: string;
   homeLineup: string[];
   awayLineup: string[];
   events: MatchEvent[];

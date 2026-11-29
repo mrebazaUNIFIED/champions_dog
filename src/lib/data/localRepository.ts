@@ -1,4 +1,4 @@
-import type { Match, Player, TournamentInfo, TournamentTeam } from '../../types';
+import { DEFAULT_USERS, type AppUser, type Match, type Player, type Referee, type TournamentInfo, type TournamentTeam } from '../../types';
 import type { DataRepository } from './repository.types';
 
 const KEYS = {
@@ -6,6 +6,8 @@ const KEYS = {
   teams: 'pdl.teams',
   matches: 'pdl.matches',
   tournamentInfo: 'pdl.tournamentInfo',
+  referees: 'pdl.referees',
+  users: 'pdl.users',
 };
 
 function read<T>(key: string, fallback: T): T {
@@ -100,5 +102,34 @@ export class LocalRepository implements DataRepository {
 
   async saveTournamentInfo(info: TournamentInfo): Promise<void> {
     write(KEYS.tournamentInfo, info);
+  }
+
+  async listReferees(): Promise<Referee[]> {
+    return read<Referee[]>(KEYS.referees, []);
+  }
+
+  async upsertReferee(referee: Referee): Promise<void> {
+    const referees = await this.listReferees();
+    const idx = referees.findIndex((r) => r.id === referee.id);
+    if (idx >= 0) referees[idx] = referee;
+    else referees.push(referee);
+    write(KEYS.referees, referees);
+  }
+
+  async deleteReferee(id: string): Promise<void> {
+    const referees = await this.listReferees();
+    write(
+      KEYS.referees,
+      referees.filter((r) => r.id !== id),
+    );
+  }
+
+  async listUsers(): Promise<AppUser[]> {
+    const users = read<AppUser[]>(KEYS.users, []);
+    return users.length > 0 ? users : DEFAULT_USERS;
+  }
+
+  async saveUsers(users: AppUser[]): Promise<void> {
+    write(KEYS.users, users);
   }
 }

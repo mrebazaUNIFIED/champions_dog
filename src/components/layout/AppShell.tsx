@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { DogLoader } from '../common/DogLoader';
 import { useBootstrap } from '../../hooks/useBootstrap';
 import Header from './Header';
+import Sidebar from './Sidebar';
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const { ready } = useBootstrap();
@@ -25,9 +26,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="w-full px-margin pb-space-xl pt-24 md:px-margin-tablet">{children}</main>
+    <div className="min-h-screen bg-background xl:flex">
+      <Sidebar />
+      <div className="min-h-screen flex-1 xl:pl-64">
+        <Header />
+        <main className="w-full px-margin pb-space-xl pt-space-lg md:px-margin-tablet">{children}</main>
+      </div>
     </div>
   );
 }

@@ -1,54 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  /* --- Apex Stadium Dynamic: paleta de estadio nocturno --- */
-  --color-background: #0f131d;
-  --color-surface: #0f131d;
-  --color-surface-dim: #0f131d;
-  --color-surface-bright: #353944;
-  --color-surface-container-lowest: #0a0e18;
-  --color-surface-container-low: #171b26;
-  --color-surface-container: #1c1f2a;
-  --color-surface-container-high: #262a35;
-  --color-surface-container-highest: #313540;
-  --color-on-surface: #dfe2f1;
-  --color-on-surface-variant: #b9cbbd;
-  --color-on-background: #dfe2f1;
-  --color-surface-variant: #313540;
-  --color-outline: #849588;
-  --color-outline-variant: #3b4a3f;
+  /* --- Apex Stadium Light: blanco + verde, con gris y rojo de acento --- */
+  --color-background: #eef1f5;
+  --color-surface: #ffffff;
+  --color-surface-dim: #e4e7eb;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #ffffff;
+  --color-surface-container: #ffffff;
+  --color-surface-container-high: #eef1f5;
+  --color-surface-container-highest: #e4e7eb;
+  --color-on-surface: #1a1f24;
+  --color-on-surface-variant: #5b6472;
+  --color-on-background: #1a1f24;
+  --color-surface-variant: #e4e7eb;
+  --color-outline: #9aa5b1;
+  --color-outline-variant: #d8dee3;
 
-  --color-primary: #cdffdc;
-  --color-on-primary: #003920;
-  --color-primary-container: #00f59b;
-  --color-on-primary-container: #006b41;
-  --color-primary-fixed: #53ffab;
-  --color-primary-fixed-dim: #00e38f;
-  --color-on-primary-fixed: #002111;
-  --color-on-primary-fixed-variant: #005231;
+  --color-primary: #046416;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #046416;
+  --color-on-primary-container: #ffffff;
+  --color-primary-fixed: #03500f;
+  --color-primary-fixed-dim: #046416;
+  --color-on-primary-fixed: #ffffff;
+  --color-on-primary-fixed-variant: #03500f;
 
-  --color-secondary: #ffb5a0;
-  --color-on-secondary: #5f1500;
-  --color-secondary-container: #d73b00;
-  --color-on-secondary-container: #fffbff;
-  --color-secondary-fixed: #ffdbd1;
-  --color-secondary-fixed-dim: #ffb5a0;
-  --color-on-secondary-fixed: #3b0900;
-  --color-on-secondary-fixed-variant: #862200;
+  --color-secondary: #c62828;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #c62828;
+  --color-on-secondary-container: #ffffff;
+  --color-secondary-fixed: #b91c1c;
+  --color-secondary-fixed-dim: #991b1b;
+  --color-on-secondary-fixed: #ffffff;
+  --color-on-secondary-fixed-variant: #991b1b;
 
-  --color-tertiary: #e3f6ff;
-  --color-on-tertiary: #003543;
-  --color-tertiary-container: #90e2ff;
-  --color-on-tertiary-container: #00667d;
-  --color-tertiary-fixed: #b6ebff;
-  --color-tertiary-fixed-dim: #47d6ff;
-  --color-on-tertiary-fixed: #001f28;
-  --color-on-tertiary-fixed-variant: #004e60;
+  --color-tertiary: #5b6472;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #e4e7eb;
+  --color-on-tertiary-container: #1a1f24;
+  --color-tertiary-fixed: #9aa5b1;
+  --color-tertiary-fixed-dim: #5b6472;
+  --color-on-tertiary-fixed: #ffffff;
+  --color-on-tertiary-fixed-variant: #1a1f24;
 
-  --color-error: #ffb4ab;
-  --color-on-error: #690005;
-  --color-error-container: #93000a;
-  --color-on-error-container: #ffdad6;
+  --color-error: #c62828;
+  --color-on-error: #ffffff;
+  --color-error-container: #fdecea;
+  --color-on-error-container: #c62828;
 
   --radius-sm: 0.125rem;
   --radius-DEFAULT: 0.25rem;
@@ -74,62 +74,9 @@
   --font-mono-label: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-/* Borde sutil de tarjeta: blanco translúcido en oscuro, negro translúcido en claro. */
+/* Borde sutil de tarjeta: negro translúcido muy suave sobre fondo blanco. */
 :root {
-  --color-card-border: rgba(255, 255, 255, 0.08);
-}
-
-/* --- Apex Stadium Dynamic: variante clara (blanco), mismos acentos de marca --- */
-:root[data-theme="light"] {
   --color-card-border: rgba(10, 10, 10, 0.08);
-
-  --color-background: #ffffff;
-  --color-surface: #ffffff;
-  --color-surface-dim: #e0e0e0;
-  --color-surface-bright: #ffffff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #fafafa;
-  --color-surface-container: #f3f3f3;
-  --color-surface-container-high: #ececec;
-  --color-surface-container-highest: #e4e4e4;
-  --color-on-surface: #1a1a1a;
-  --color-on-surface-variant: #5c5c5c;
-  --color-on-background: #1a1a1a;
-  --color-surface-variant: #e4e4e4;
-  --color-outline: #797979;
-  --color-outline-variant: #d9d9d9;
-
-  --color-primary: #006b41;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #00f59b;
-  --color-on-primary-container: #003920;
-  --color-primary-fixed: #00e38f;
-  --color-primary-fixed-dim: #007a46;
-  --color-on-primary-fixed: #ffffff;
-  --color-on-primary-fixed-variant: #005231;
-
-  --color-secondary: #a8290a;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #d73b00;
-  --color-on-secondary-container: #ffffff;
-  --color-secondary-fixed: #ffb5a0;
-  --color-secondary-fixed-dim: #a8290a;
-  --color-on-secondary-fixed: #ffffff;
-  --color-on-secondary-fixed-variant: #862200;
-
-  --color-tertiary: #00667d;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #90e2ff;
-  --color-on-tertiary-container: #001f28;
-  --color-tertiary-fixed: #b6ebff;
-  --color-tertiary-fixed-dim: #00667d;
-  --color-on-tertiary-fixed: #ffffff;
-  --color-on-tertiary-fixed-variant: #004e60;
-
-  --color-error: #ba1a1a;
-  --color-on-error: #ffffff;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #410002;
 }
 
 html,
@@ -148,9 +95,6 @@ body {
   font-family: var(--font-sans);
   overflow-x: hidden;
   max-width: 100vw;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
 }
 
 .font-display {
@@ -203,28 +147,14 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-surface-container-high);
+  background: var(--color-surface-container-highest);
   border-radius: 9999px;
 }
 
-/* Tarjeta estándar oscura: superficie elevada tipo "vidrio de estadio". */
+/* Tarjeta estándar: blanca, con borde sutil y sombra suave. */
 .pitch-card {
   background: var(--color-surface-container-low);
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-xl);
-  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.6);
-}
-
-/* Panel destacado: superficie plana + franja superior sólida (sin degradados). */
-.panel-dark {
-  background: var(--color-surface-container-high);
-  border: 1px solid var(--color-card-border);
-  border-top: 4px solid var(--color-primary-container);
-  border-radius: var(--radius-xl);
-  color: var(--color-on-surface);
-}
-
-/* En claro, el panel destacado va blanco en vez del gris-verdoso de surface-container-high. */
-:root[data-theme="light"] .panel-dark {
-  background: var(--color-surface-container-lowest);
+  box-shadow: 0 8px 24px -16px rgba(15, 23, 32, 0.18);
 }

@@ -7,6 +7,7 @@ import { Modal } from '../common/Modal';
 import { DogLoader } from '../common/DogLoader';
 import { isSupabaseConfigured } from '../../lib/supabase/client';
 import { uploadTeamLogo } from '../../lib/supabase/storage';
+import { usePlayersStore } from '../../store/usePlayersStore';
 import { DEFAULT_TEAM_COLORS, type Player, type TournamentTeam } from '../../types';
 import type { TeamInput } from '../../store/useTeamsStore';
 
@@ -21,11 +22,13 @@ interface Props {
 const EMPTY: TeamInput = { name: '', color: DEFAULT_TEAM_COLORS[0], logoUrl: undefined, playerIds: [] };
 
 export function TeamFormModal({ open, onClose, onSubmit, initial, players }: Props) {
+  const addPlayer = usePlayersStore((s) => s.addPlayer);
   const [form, setForm] = useState<TeamInput>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [creatingPlayer, setCreatingPlayer] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -49,6 +52,25 @@ export function TeamFormModal({ open, onClose, onSubmit, initial, players }: Pro
       ...f,
       playerIds: f.playerIds.includes(id) ? f.playerIds.filter((p) => p !== id) : [...f.playerIds, id],
     }));
+  }
+
+  async function handleCreatePlayer() {
+    const fullName = search.trim();
+    if (!fullName) return;
+    setCreatingPlayer(true);
+    try {
+      const player = await addPlayer({
+        fullName,
+        primaryPosition: 'mediocampista',
+        secondaryPositions: [],
+        level: 3,
+        available: true,
+      });
+      setForm((f) => ({ ...f, playerIds: [...f.playerIds, player.id] }));
+      setSearch('');
+    } finally {
+      setCreatingPlayer(false);
+    }
   }
 
   async function handleLogo(e: React.ChangeEvent<HTMLInputElement>) {
@@ -144,25 +166,38 @@ export function TeamFormModal({ open, onClose, onSubmit, initial, players }: Pro
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar jugador…"
-              className="w-full rounded-lg border border-outline-variant bg-surface-container-low py-2 pl-9 pr-3 text-sm text-on-surface outline-none focus:border-primary-container"
+              className="w-full rounded-lg border border-outline-variant bg-surface-container-low py-2 pl-9 pr-3 text-sm text-on-surface outline-none focus:border-primary"
             />
           </div>
           <div className="max-h-56 overflow-y-auto rounded-lg border border-outline-variant">
             {filteredPlayers.map((p) => (
               <label
                 key={p.id}
-                className="flex cursor-pointer items-center gap-2 border-b border-outline-variant px-3 py-2 text-sm last:border-0 hover:bg-background"
+                className="flex cursor-pointer items-center gap-2 border-b border-outline-variant px-3 py-2 text-sm last:border-0 hover:bg-surface-container-high"
               >
                 <input
                   type="checkbox"
                   checked={form.playerIds.includes(p.id)}
                   onChange={() => togglePlayer(p.id)}
-                  className="h-4 w-4 accent-primary-container"
+                  className="h-4 w-4 accent-primary"
                 />
                 {p.fullName}
               </label>
             ))}
-            {filteredPlayers.length === 0 && <p className="px-3 py-4 text-center text-sm text-on-surface-variant">Sin resultados.</p>}
+            {filteredPlayers.length === 0 && search.trim() && (
+              <button
+                type="button"
+                onClick={() => void handleCreatePlayer()}
+                disabled={creatingPlayer}
+                className="flex w-full items-center gap-2 px-3 py-3 text-left text-sm font-medium text-primary hover:bg-surface-container-high disabled:opacity-50"
+              >
+                <Icon name="person_add" />
+                {creatingPlayer ? 'Creando…' : `Crear jugador "${search.trim()}"`}
+              </button>
+            )}
+            {filteredPlayers.length === 0 && !search.trim() && (
+              <p className="px-3 py-4 text-center text-sm text-on-surface-variant">Todavía no hay jugadores cargados.</p>
+            )}
           </div>
         </div>
 

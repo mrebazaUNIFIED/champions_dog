@@ -3,23 +3,27 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
-import { KNOCKOUT_ROUND_PRESETS, type MatchInput, type MatchStage, type TournamentTeam } from '../../types';
+import { RefereeSelect } from './RefereeSelect';
+import { KNOCKOUT_ROUND_PRESETS, type MatchInput, type MatchStage, type Referee, type TournamentTeam } from '../../types';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   onSubmit: (input: MatchInput) => Promise<void>;
   teams: TournamentTeam[];
+  referees: Referee[];
   nextFechaNumber: number;
 }
 
-export function AddMatchModal({ open, onClose, onSubmit, teams, nextFechaNumber }: Props) {
+export function AddMatchModal({ open, onClose, onSubmit, teams, referees, nextFechaNumber }: Props) {
   const [stage, setStage] = useState<MatchStage>('fecha');
   const [fechaNumber, setFechaNumber] = useState(nextFechaNumber);
   const [round, setRound] = useState(KNOCKOUT_ROUND_PRESETS[0]);
   const [homeTeamId, setHomeTeamId] = useState('');
   const [awayTeamId, setAwayTeamId] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
+  const [refereeId, setRefereeId] = useState('');
+  const [assistantRefereeId, setAssistantRefereeId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -31,6 +35,8 @@ export function AddMatchModal({ open, onClose, onSubmit, teams, nextFechaNumber 
       setHomeTeamId(teams[0]?.id ?? '');
       setAwayTeamId(teams[1]?.id ?? '');
       setScheduledAt('');
+      setRefereeId('');
+      setAssistantRefereeId('');
       setError(null);
     }
   }, [open, nextFechaNumber, teams]);
@@ -52,6 +58,8 @@ export function AddMatchModal({ open, onClose, onSubmit, teams, nextFechaNumber 
         homeLineup: [],
         awayLineup: [],
         scheduledAt: scheduledAt || undefined,
+        refereeId: refereeId || undefined,
+        assistantRefereeId: assistantRefereeId || undefined,
       });
       onClose();
     } finally {
@@ -159,6 +167,11 @@ export function AddMatchModal({ open, onClose, onSubmit, teams, nextFechaNumber 
             onChange={(e) => setScheduledAt(e.target.value)}
             className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface outline-none focus:border-primary-container"
           />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <RefereeSelect label="Árbitro principal" value={refereeId} onChange={setRefereeId} referees={referees} />
+          <RefereeSelect label="Árbitro secundario (opcional)" value={assistantRefereeId} onChange={setAssistantRefereeId} referees={referees} />
         </div>
 
         {error && <p className="text-sm text-secondary-container">{error}</p>}

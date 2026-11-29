@@ -67,9 +67,9 @@ export default function DashboardPage() {
               }}
             />
           ) : (
-            <div className="relative aspect-[1640/664] w-full overflow-hidden bg-on-primary-container">
+            <div className="relative aspect-[1640/664] w-full overflow-hidden bg-primary">
               <div
-                className="pointer-events-none absolute -right-6 top-0 h-full w-48 bg-primary-container/20"
+                className="pointer-events-none absolute -right-6 top-0 h-full w-48 bg-white/15"
                 style={{ clipPath: 'polygon(45% 0, 100% 0, 100% 100%, 0% 100%)' }}
               />
             </div>
@@ -108,7 +108,7 @@ export default function DashboardPage() {
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-display text-xl text-on-surface">Equipos</h3>
+          <h3 className="font-display text-xl font-bold text-on-surface">Equipos</h3>
           <p className="text-sm text-on-surface-variant">{teams.length} inscritos</p>
         </div>
         {teams.length === 0 ? (
@@ -141,7 +141,7 @@ export default function DashboardPage() {
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-display text-xl text-on-surface">Premios</h3>
+          <h3 className="font-display text-xl font-bold text-on-surface">Premios</h3>
         </div>
         <div className="grid grid-cols-3 gap-3">
           {premios.map((p) => (

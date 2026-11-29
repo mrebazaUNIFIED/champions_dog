@@ -1,11 +1,14 @@
 import { supabase } from '../supabase/client';
+import { DEFAULT_USERS } from '../../types';
 import type {
+  AppUser,
   Match,
   MatchClockStatus,
   MatchEvent,
   MatchStage,
   Player,
   Position,
+  Referee,
   SkillLevel,
   TournamentInfo,
   TournamentTeam,
@@ -105,6 +108,8 @@ interface MatchRow {
   clock_status: MatchClockStatus | null;
   clock_started_at: string | null;
   clock_elapsed_ms: number | null;
+  referee_id: string | null;
+  assistant_referee_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -128,6 +133,8 @@ export function rowToMatch(row: MatchRow): Match {
     clockStatus: row.clock_status ?? 'idle',
     clockStartedAt: row.clock_started_at ?? undefined,
     clockElapsedMs: row.clock_elapsed_ms ?? 0,
+    refereeId: row.referee_id ?? undefined,
+    assistantRefereeId: row.assistant_referee_id ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -148,10 +155,42 @@ function matchToRow(match: Match): MatchRow {
     clock_status: match.clockStatus,
     clock_started_at: match.clockStartedAt ?? null,
     clock_elapsed_ms: match.clockElapsedMs,
+    referee_id: match.refereeId ?? null,
+    assistant_referee_id: match.assistantRefereeId ?? null,
     created_at: match.createdAt,
     updated_at: match.updatedAt,
   };
 }
+
+interface RefereeRow {
+  id: string;
+  name: string;
+  phone: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+function rowToReferee(row: RefereeRow): Referee {
+  return {
+    id: row.id,
+    name: row.name,
+    phone: row.phone ?? undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function refereeToRow(referee: Referee): RefereeRow {
+  return {
+    id: referee.id,
+    name: referee.name,
+    phone: referee.phone ?? null,
+    created_at: referee.createdAt,
+    updated_at: referee.updatedAt,
+  };
+}
+
+const APP_USERS_ID = 'singleton';
 
 export class SupabaseRepository implements DataRepository {
   readonly backend = 'supabase' as const;
@@ -237,6 +276,36 @@ export class SupabaseRepository implements DataRepository {
     const { error } = await this.client()
       .from('tournament_info')
       .upsert({ id: TOURNAMENT_INFO_ID, data: info, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  }
+
+  async listReferees(): Promise<Referee[]> {
+    const { data, error } = await this.client().from('referees').select('*').order('created_at');
+    if (error) throw error;
+    return (data as RefereeRow[]).map(rowToReferee);
+  }
+
+  async upsertReferee(referee: Referee): Promise<void> {
+    const { error } = await this.client().from('referees').upsert(refereeToRow(referee));
+    if (error) throw error;
+  }
+
+  async deleteReferee(id: string): Promise<void> {
+    const { error } = await this.client().from('referees').delete().eq('id', id);
+    if (error) throw error;
+  }
+
+  async listUsers(): Promise<AppUser[]> {
+    const { data, error } = await this.client().from('app_users').select('data').eq('id', APP_USERS_ID).maybeSingle();
+    if (error) throw error;
+    const users = data?.data as AppUser[] | undefined;
+    return users && users.length > 0 ? users : DEFAULT_USERS;
+  }
+
+  async saveUsers(users: AppUser[]): Promise<void> {
+    const { error } = await this.client()
+      .from('app_users')
+      .upsert({ id: APP_USERS_ID, data: users, updated_at: new Date().toISOString() });
     if (error) throw error;
   }
 }

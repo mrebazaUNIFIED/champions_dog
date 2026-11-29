@@ -6,9 +6,9 @@ import type { ButtonHTMLAttributes } from 'react';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary-container text-on-primary-container hover:bg-primary-fixed hover:shadow-[0_0_16px_rgba(0,245,155,0.4)]',
-  secondary: 'border border-outline-variant bg-transparent text-on-surface hover:border-outline-variant hover:bg-surface-container-high',
-  ghost: 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
+  primary: 'bg-primary text-on-primary hover:bg-primary-fixed',
+  secondary: 'border border-outline-variant bg-white text-on-surface hover:bg-surface-container-high',
+  ghost: 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
   danger: 'bg-secondary-container text-white hover:bg-secondary-container/85',
 };
 

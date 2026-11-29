@@ -1,36 +1,4 @@
-import { MATCH_STATUS_LABELS, POSITION_LABELS, SKILL_LABELS, type MatchStatus, type Position, type SkillLevel } from '../../types';
-
-const POSITION_COLORS: Record<Position, string> = {
-  arquero: 'bg-surface-container-highest text-on-surface-variant border-outline-variant',
-  defensa: 'bg-primary-container/15 text-primary-fixed-dim border-primary-container/25',
-  mediocampista: 'bg-surface-container text-on-surface-variant border-outline-variant',
-  delantero: 'bg-secondary-container/15 text-secondary-fixed border-secondary-container/25',
-};
-
-export function PositionBadge({ position, className = '' }: { position: Position; className?: string }) {
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-label text-[11px] ${POSITION_COLORS[position]} ${className}`}>
-      {POSITION_LABELS[position]}
-    </span>
-  );
-}
-
-const SKILL_COLORS: Record<SkillLevel, string> = {
-  1: 'bg-primary-container/25 text-primary-fixed-dim border-primary-container/35',
-  2: 'bg-primary-container/10 text-primary-fixed-dim border-primary-container/20',
-  3: 'bg-surface-container-highest text-on-surface-variant border-outline-variant',
-  4: 'bg-surface-container text-on-surface-variant border-outline-variant',
-  5: 'bg-secondary-container/10 text-secondary-fixed border-secondary-container/20',
-  6: 'bg-secondary-container/25 text-secondary-fixed border-secondary-container/35',
-};
-
-export function SkillBadge({ level, className = '' }: { level: SkillLevel; className?: string }) {
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-label text-[11px] ${SKILL_COLORS[level]} ${className}`}>
-      Nivel {level} · {SKILL_LABELS[level]}
-    </span>
-  );
-}
+import { MATCH_STATUS_LABELS, type MatchStatus } from '../../types';
 
 export function MatchStatusBadge({ status, className = '' }: { status: MatchStatus; className?: string }) {
   if (status === 'live') {

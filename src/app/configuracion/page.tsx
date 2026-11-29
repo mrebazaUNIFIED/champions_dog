@@ -5,12 +5,19 @@ import { Icon } from '../../components/common/Icon';
 import { Button } from '../../components/common/Button';
 import { Card, CardTitle } from '../../components/common/Card';
 import { DogLoader } from '../../components/common/DogLoader';
+import { PasswordInput } from '../../components/common/PasswordInput';
+import { LoginModal } from '../../components/auth/LoginModal';
 import { isSupabaseConfigured } from '../../lib/supabase/client';
 import { uploadTournamentBanner } from '../../lib/supabase/storage';
+import { useAuthStore, useCurrentUser } from '../../store/useAuthStore';
+import { useRefereesStore } from '../../store/useRefereesStore';
 import { useTournamentInfoStore } from '../../store/useTournamentInfoStore';
-import { TOURNAMENT_STATUS_LABELS, type TournamentStatus } from '../../types';
+import { TOURNAMENT_STATUS_LABELS, type AppUserId, type TournamentStatus } from '../../types';
 
 export default function ConfiguracionPage() {
+  const currentUser = useCurrentUser();
+  const [loginOpen, setLoginOpen] = useState(false);
+
   const tournamentInfo = useTournamentInfoStore((s) => s.info);
   const tournamentInfoLoaded = useTournamentInfoStore((s) => s.loaded);
   const loadTournamentInfo = useTournamentInfoStore((s) => s.load);
@@ -21,6 +28,18 @@ export default function ConfiguracionPage() {
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
 
+  const users = useAuthStore((s) => s.users);
+  const updateNickname = useAuthStore((s) => s.updateNickname);
+  const [nicknameForm, setNicknameForm] = useState<Record<string, string>>({});
+  const [savedUserId, setSavedUserId] = useState<string | null>(null);
+
+  const referees = useRefereesStore((s) => s.referees);
+  const addReferee = useRefereesStore((s) => s.addReferee);
+  const deleteReferee = useRefereesStore((s) => s.deleteReferee);
+  const [refName, setRefName] = useState('');
+  const [refPhone, setRefPhone] = useState('');
+  const [refSaving, setRefSaving] = useState(false);
+
   useEffect(() => {
     if (!tournamentInfoLoaded) void loadTournamentInfo();
   }, [tournamentInfoLoaded, loadTournamentInfo]);
@@ -28,6 +47,29 @@ export default function ConfiguracionPage() {
   useEffect(() => {
     setTournamentForm(tournamentInfo);
   }, [tournamentInfo]);
+
+  useEffect(() => {
+    setNicknameForm(Object.fromEntries(users.map((u) => [u.id, u.nickname])));
+  }, [users]);
+
+  async function handleSaveNickname(id: AppUserId) {
+    await updateNickname(id, nicknameForm[id] ?? '');
+    setSavedUserId(id);
+    setTimeout(() => setSavedUserId(null), 2000);
+  }
+
+  async function handleAddReferee(e: React.FormEvent) {
+    e.preventDefault();
+    if (!refName.trim()) return;
+    setRefSaving(true);
+    try {
+      await addReferee({ name: refName.trim(), phone: refPhone.trim() || undefined });
+      setRefName('');
+      setRefPhone('');
+    } finally {
+      setRefSaving(false);
+    }
+  }
 
   async function handleSaveTournament() {
     await saveTournamentInfo(tournamentForm);
@@ -56,6 +98,22 @@ export default function ConfiguracionPage() {
     const reader = new FileReader();
     reader.onload = () => setTournamentForm((f) => ({ ...f, bannerUrl: reader.result as string }));
     reader.readAsDataURL(file);
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-16 text-center">
+        <Icon name="lock" className="text-4xl text-on-surface-variant" />
+        <div>
+          <h2 className="font-display text-xl font-bold text-on-surface">Acceso restringido</h2>
+          <p className="mt-1 text-sm text-on-surface-variant">Iniciá sesión con tu contraseña para ver la configuración.</p>
+        </div>
+        <Button onClick={() => setLoginOpen(true)}>
+          <Icon name="login" /> Iniciar sesión
+        </Button>
+        <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+      </div>
+    );
   }
 
   return (
@@ -144,7 +202,71 @@ export default function ConfiguracionPage() {
         </div>
       </Card>
 
+      <Card>
+        <CardTitle>Usuarios</CardTitle>
+        <p className="mt-1 text-sm text-on-surface-variant">
+          Marco, Luis y Fransua pueden loguearse con su contraseña para modificar resultados y cargar partidos. Cambiá la contraseña de cada uno acá.
+        </p>
+        <div className="mt-4 space-y-3">
+          {users.map((u) => (
+            <div key={u.id} className="flex flex-col gap-2 rounded-lg border border-outline-variant p-3 sm:flex-row sm:items-center">
+              <span className="w-24 shrink-0 font-medium text-on-surface">{u.name}</span>
+              <PasswordInput
+                wrapperClassName="flex-1"
+                className="text-sm"
+                value={nicknameForm[u.id] ?? ''}
+                onChange={(e) => setNicknameForm((f) => ({ ...f, [u.id]: e.target.value }))}
+                placeholder="Contraseña"
+              />
+              <Button variant="secondary" onClick={() => handleSaveNickname(u.id)}>
+                {savedUserId === u.id ? <Icon name="check_circle" /> : <Icon name="save" />} {savedUserId === u.id ? 'Guardado' : 'Guardar'}
+              </Button>
+            </div>
+          ))}
+        </div>
+      </Card>
 
+      <Card>
+        <CardTitle>Árbitros</CardTitle>
+        <p className="mt-1 text-sm text-on-surface-variant">Se asignan como principal y secundario al crear o editar un partido.</p>
+
+        <form onSubmit={handleAddReferee} className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <input
+            value={refName}
+            onChange={(e) => setRefName(e.target.value)}
+            placeholder="Nombre"
+            className="flex-1 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface outline-none focus:border-primary"
+          />
+          <input
+            value={refPhone}
+            onChange={(e) => setRefPhone(e.target.value)}
+            placeholder="Teléfono (opcional)"
+            className="flex-1 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface outline-none focus:border-primary"
+          />
+          <Button type="submit" disabled={refSaving || !refName.trim()}>
+            <Icon name="add" /> Agregar
+          </Button>
+        </form>
+
+        <div className="mt-4 divide-y divide-outline-variant">
+          {referees.length === 0 && <p className="py-3 text-sm text-on-surface-variant">Todavía no hay árbitros cargados.</p>}
+          {referees.map((r) => (
+            <div key={r.id} className="flex items-center justify-between gap-2 py-2.5">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-on-surface">{r.name}</p>
+                {r.phone && <p className="truncate text-xs text-on-surface-variant">{r.phone}</p>}
+              </div>
+              <button
+                onClick={() => void deleteReferee(r.id)}
+                className="shrink-0 text-on-surface-variant hover:text-secondary-container"
+                aria-label={`Eliminar a ${r.name}`}
+              >
+                <Icon name="delete" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

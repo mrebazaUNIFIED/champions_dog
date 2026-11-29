@@ -1,4 +1,4 @@
-import type { Match, Player, TournamentInfo, TournamentTeam } from '../../types';
+import type { AppUser, Match, Player, Referee, TournamentInfo, TournamentTeam } from '../../types';
 
 export interface DataRepository {
   readonly backend: 'supabase' | 'local';
@@ -19,4 +19,11 @@ export interface DataRepository {
 
   getTournamentInfo(): Promise<TournamentInfo | null>;
   saveTournamentInfo(info: TournamentInfo): Promise<void>;
+
+  listReferees(): Promise<Referee[]>;
+  upsertReferee(referee: Referee): Promise<void>;
+  deleteReferee(id: string): Promise<void>;
+
+  listUsers(): Promise<AppUser[]>;
+  saveUsers(users: AppUser[]): Promise<void>;
 }
