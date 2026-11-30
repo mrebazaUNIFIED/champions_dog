@@ -47,14 +47,30 @@ function MatchCard({
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
-          {home ? <TeamBadge name={home.name} color={home.color} size={32} /> : <div className="h-8 w-8" />}
+          {home ? (
+            home.logoUrl ? (
+              <img src={home.logoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+            ) : (
+              <TeamBadge name={home.name} color={home.color} size={32} />
+            )
+          ) : (
+            <div className="h-8 w-8" />
+          )}
           <span className="w-full truncate text-xs font-medium text-on-surface">{home?.name ?? '—'}</span>
         </div>
         <span className="shrink-0 px-1 font-display text-2xl text-on-surface">
           {score.home} : {score.away}
         </span>
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
-          {away ? <TeamBadge name={away.name} color={away.color} size={32} /> : <div className="h-8 w-8" />}
+          {away ? (
+            away.logoUrl ? (
+              <img src={away.logoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+            ) : (
+              <TeamBadge name={away.name} color={away.color} size={32} />
+            )
+          ) : (
+            <div className="h-8 w-8" />
+          )}
           <span className="w-full truncate text-xs font-medium text-on-surface">{away?.name ?? '—'}</span>
         </div>
       </div>

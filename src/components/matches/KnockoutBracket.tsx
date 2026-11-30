@@ -58,12 +58,28 @@ export function KnockoutBracket({ matches, teams, onSelect }: Props) {
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            {home ? <TeamBadge name={home.name} color={home.color} size={24} /> : <Icon name="shield" className="text-on-surface-variant" />}
+            {home ? (
+              home.logoUrl ? (
+                <img src={home.logoUrl} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
+              ) : (
+                <TeamBadge name={home.name} color={home.color} size={24} />
+              )
+            ) : (
+              <Icon name="shield" className="text-on-surface-variant" />
+            )}
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-on-surface">{home?.name ?? '—'}</span>
             <span className="font-display text-base text-on-surface">{score.home}</span>
           </div>
           <div className="flex items-center gap-2">
-            {away ? <TeamBadge name={away.name} color={away.color} size={24} /> : <Icon name="shield" className="text-on-surface-variant" />}
+            {away ? (
+              away.logoUrl ? (
+                <img src={away.logoUrl} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
+              ) : (
+                <TeamBadge name={away.name} color={away.color} size={24} />
+              )
+            ) : (
+              <Icon name="shield" className="text-on-surface-variant" />
+            )}
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-on-surface">{away?.name ?? '—'}</span>
             <span className="font-display text-base text-on-surface">{score.away}</span>
           </div>
