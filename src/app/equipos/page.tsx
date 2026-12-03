@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/common/Icon';
 import { TeamBadge } from '../../components/common/TeamBadge';
@@ -115,7 +116,13 @@ export default function EquiposPage() {
                 </div>
               )}
               {team.logoUrl ? (
-                <img src={team.logoUrl} alt="" className="h-16 w-16 shrink-0 rounded-full border border-outline-variant object-cover" />
+                <Image
+                  src={team.logoUrl}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="h-16 w-16 shrink-0 rounded-full border border-outline-variant object-cover"
+                />
               ) : (
                 <TeamBadge name={team.name} color={team.color} size={64} circle />
               )}

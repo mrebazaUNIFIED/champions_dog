@@ -42,14 +42,29 @@ export default function DashboardPage() {
   const PREMIO_SILVER = '#9ca3af';
   const PREMIO_GREEN = '#00a86b';
 
+  // Versiones más oscuras de cada color, solo para el texto del label: el dorado/plateado/verde
+  // "vivo" de arriba no pasa el contraste mínimo (WCAG AA 4.5:1) sobre el fondo claro de la
+  // tarjeta. El ícono y la línea de color de abajo sí pueden quedarse con el tono vivo, porque
+  // son decorativos y no les aplica ese requisito.
+  const PREMIO_GOLD_TEXT = '#b45309';
+  const PREMIO_SILVER_TEXT = 'var(--color-on-surface-variant)';
+  const PREMIO_GREEN_TEXT = '#047857';
+
   const premios = [
-    { icon: <TrophyIcon place={1} color={PREMIO_GOLD} />, label: 'Campeón', lines: ['S/ 1,000'], color: PREMIO_GOLD },
-    { icon: <TrophyIcon place={2} color={PREMIO_SILVER} />, label: 'Subcampeón', lines: ['S/ 400'], color: PREMIO_SILVER },
+    { icon: <TrophyIcon place={1} color={PREMIO_GOLD} />, label: 'Campeón', lines: ['S/ 1,000'], color: PREMIO_GOLD, textColor: PREMIO_GOLD_TEXT },
+    {
+      icon: <TrophyIcon place={2} color={PREMIO_SILVER} />,
+      label: 'Subcampeón',
+      lines: ['S/ 400'],
+      color: PREMIO_SILVER,
+      textColor: PREMIO_SILVER_TEXT,
+    },
     {
       icon: <MedalIcon color={PREMIO_GREEN} />,
       label: 'Goleador',
       lines: ['S/ 50'],
       color: PREMIO_GREEN,
+      textColor: PREMIO_GREEN_TEXT,
     },
   ];
 
@@ -58,15 +73,16 @@ export default function DashboardPage() {
       <div className=" overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest">
         <div className="relative">
           {info.bannerUrl ? (
-            <div
-              className="w-full"
-              style={{
-                aspectRatio: '1640 / 664',
-                backgroundImage: `url(${info.bannerUrl})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }}
-            />
+            <div className="relative aspect-[1640/664] w-full overflow-hidden">
+              <Image
+                src={info.bannerUrl}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1280px) 1000px, 100vw"
+                className="object-cover"
+              />
+            </div>
           ) : (
             <div className="relative aspect-[1640/664] w-full overflow-hidden bg-primary">
               <div
@@ -154,7 +170,7 @@ export default function DashboardPage() {
                 className="flex flex-col items-center gap-2 p-2 text-center transition hover:opacity-80"
               >
                 {team.logoUrl ? (
-                  <img src={team.logoUrl} alt="" className="h-14 w-14 rounded-full object-cover" />
+                  <Image src={team.logoUrl} alt="" width={56} height={56} className="h-14 w-14 rounded-full object-cover" />
                 ) : (
                   <TeamBadge name={team.name} color={team.color} size={56} circle />
                 )}
@@ -175,7 +191,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-center p-4">{p.icon}</div>
               <div style={{ borderTop: `3px solid ${p.color}` }} />
               <div className="flex flex-col items-center gap-0.5 p-3 text-center">
-                <p className="text-[10px] font-bold uppercase tracking-wide" style={{ color: p.color }}>
+                <p className="text-[10px] font-bold uppercase tracking-wide" style={{ color: p.textColor }}>
                   {p.label}
                 </p>
                 {p.lines.map((line) => (

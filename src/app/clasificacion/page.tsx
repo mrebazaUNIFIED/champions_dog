@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo } from 'react';
 import { Card } from '../../components/common/Card';
 import { Skeleton, SkeletonCircle } from '../../components/common/Skeleton';
@@ -135,7 +136,7 @@ export default function ClasificacionPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         {t.logoUrl ? (
-                          <img src={t.logoUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
+                          <Image src={t.logoUrl} alt="" width={24} height={24} className="h-6 w-6 rounded-full object-cover" />
                         ) : (
                           <TeamBadge name={t.name} color={t.color} size={24} />
                         )}

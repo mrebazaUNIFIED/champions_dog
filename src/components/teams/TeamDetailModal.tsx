@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useMemo } from 'react';
 import { Icon } from '../common/Icon';
 import { Modal } from '../common/Modal';
@@ -29,7 +30,7 @@ export function TeamDetailModal({ team, players, matches, onClose }: Props) {
       <div className="space-y-5">
         <div className="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
           {team.logoUrl ? (
-            <img src={team.logoUrl} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
+            <Image src={team.logoUrl} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-full object-cover" />
           ) : (
             <TeamBadge name={team.name} color={team.color} size={56} circle />
           )}

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -154,7 +155,7 @@ export default function OverlayPage() {
          * predecible y nunca se corte en el borde de la pantalla. */}
         <div className="w-16 shrink-0 overflow-hidden bg-surface-container-lowest/95">
           {homeTeam.logoUrl ? (
-            <img src={homeTeam.logoUrl} alt="" className="h-full w-full object-cover" />
+            <Image src={homeTeam.logoUrl} alt="" width={64} height={64} className="h-full w-full object-cover" />
           ) : (
             <TeamBadge name={homeTeam.name} color={homeTeam.color} className="h-full w-full" />
           )}
@@ -211,7 +212,7 @@ export default function OverlayPage() {
         {/* Escudo visitante, mismo criterio que el local: ocupa todo el tile. */}
         <div className="w-16 shrink-0 overflow-hidden bg-surface-container-lowest/95">
           {awayTeam.logoUrl ? (
-            <img src={awayTeam.logoUrl} alt="" className="h-full w-full object-cover" />
+            <Image src={awayTeam.logoUrl} alt="" width={64} height={64} className="h-full w-full object-cover" />
           ) : (
             <TeamBadge name={awayTeam.name} color={awayTeam.color} className="h-full w-full" />
           )}

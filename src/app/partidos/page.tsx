@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/common/Icon';
 import { MatchStatusBadge } from '../../components/common/Badges';
@@ -50,7 +51,7 @@ function MatchCard({
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
           {home ? (
             home.logoUrl ? (
-              <img src={home.logoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+              <Image src={home.logoUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
             ) : (
               <TeamBadge name={home.name} color={home.color} size={32} />
             )
@@ -65,7 +66,7 @@ function MatchCard({
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
           {away ? (
             away.logoUrl ? (
-              <img src={away.logoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+              <Image src={away.logoUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
             ) : (
               <TeamBadge name={away.name} color={away.color} size={32} />
             )

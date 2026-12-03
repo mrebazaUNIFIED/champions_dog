@@ -1,6 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { Icon } from '../common/Icon';
 import { Button } from '../common/Button';
@@ -93,7 +94,7 @@ export function MatchDetailModal({ matchId, onClose }: Props) {
       <div className="flex-1 space-y-2 rounded-xl border border-outline-variant p-3">
         <div className="flex min-w-0 items-center gap-2 border-b border-outline-variant pb-2">
           {team.logoUrl ? (
-            <img src={team.logoUrl} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+            <Image src={team.logoUrl} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
           ) : (
             <TeamBadge name={team.name} color={team.color} size={28} className="shrink-0" />
           )}
@@ -192,7 +193,7 @@ export function MatchDetailModal({ matchId, onClose }: Props) {
         <div className="flex flex-col items-center gap-3 rounded-xl border border-outline-variant p-3 sm:flex-row sm:justify-center sm:gap-6 sm:p-4">
           <div className="flex w-full min-w-0 items-center justify-center gap-2 sm:w-auto sm:flex-1 sm:flex-row-reverse sm:justify-end">
             {homeTeam.logoUrl ? (
-              <img src={homeTeam.logoUrl} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+              <Image src={homeTeam.logoUrl} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
             ) : (
               <TeamBadge name={homeTeam.name} color={homeTeam.color} size={28} className="shrink-0" />
             )}
@@ -205,7 +206,7 @@ export function MatchDetailModal({ matchId, onClose }: Props) {
           </p>
           <div className="flex w-full min-w-0 items-center justify-center gap-2 sm:w-auto sm:flex-1">
             {awayTeam.logoUrl ? (
-              <img src={awayTeam.logoUrl} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+              <Image src={awayTeam.logoUrl} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
             ) : (
               <TeamBadge name={awayTeam.name} color={awayTeam.color} size={28} className="shrink-0" />
             )}

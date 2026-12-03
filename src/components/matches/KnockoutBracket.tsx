@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Icon } from '../common/Icon';
 import { MatchStatusBadge } from '../common/Badges';
 import { TeamBadge } from '../common/TeamBadge';
@@ -60,7 +61,7 @@ export function KnockoutBracket({ matches, teams, onSelect }: Props) {
           <div className="flex items-center gap-2">
             {home ? (
               home.logoUrl ? (
-                <img src={home.logoUrl} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
+                <Image src={home.logoUrl} alt="" width={24} height={24} className="h-6 w-6 shrink-0 rounded-full object-cover" />
               ) : (
                 <TeamBadge name={home.name} color={home.color} size={24} />
               )
@@ -73,7 +74,7 @@ export function KnockoutBracket({ matches, teams, onSelect }: Props) {
           <div className="flex items-center gap-2">
             {away ? (
               away.logoUrl ? (
-                <img src={away.logoUrl} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
+                <Image src={away.logoUrl} alt="" width={24} height={24} className="h-6 w-6 shrink-0 rounded-full object-cover" />
               ) : (
                 <TeamBadge name={away.name} color={away.color} size={24} />
               )
