@@ -5,6 +5,7 @@ import { Icon } from '../../components/common/Icon';
 import { MatchStatusBadge } from '../../components/common/Badges';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { Skeleton, SkeletonCircle } from '../../components/common/Skeleton';
 import { TeamBadge } from '../../components/common/TeamBadge';
 import { AddMatchModal } from '../../components/matches/AddMatchModal';
 import { KnockoutBracket } from '../../components/matches/KnockoutBracket';
@@ -84,6 +85,28 @@ function MatchCard({
   );
 }
 
+function MatchCardSkeleton() {
+  return (
+    <div className="pitch-card p-3">
+      <div className="mb-2 flex items-center justify-center">
+        <Skeleton className="h-4 w-20 rounded-full" />
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+          <SkeletonCircle size={32} />
+          <Skeleton className="h-3 w-14" />
+        </div>
+        <Skeleton className="h-6 w-10 shrink-0" />
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+          <SkeletonCircle size={32} />
+          <Skeleton className="h-3 w-14" />
+        </div>
+      </div>
+      <Skeleton className="mx-auto mt-2 h-3 w-24" />
+    </div>
+  );
+}
+
 export default function PartidosPage() {
   const teams = useTeamsStore((s) => s.teams);
   const loadTeams = useTeamsStore((s) => s.load);
@@ -147,6 +170,8 @@ export default function PartidosPage() {
     return numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
   }, [matches]);
 
+  const dataReady = teamsLoaded && matchesLoaded;
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -171,25 +196,47 @@ export default function PartidosPage() {
         </div>
       </div>
 
-      {matches.length > 0 && (
+      {!dataReady ? (
         <Card className="grid grid-cols-4 divide-x divide-outline-variant p-0">
-          {[
-            { label: 'Juegos', value: matchStats.played },
-            { label: 'Empates', value: matchStats.draws },
-            { label: 'Goles', value: matchStats.goals },
-            { label: 'Promedio', value: matchStats.avg.toFixed(1) },
-          ].map((stat) => (
-            <div key={stat.label} className="flex flex-col items-center gap-0.5 py-3 text-center">
-              <span className="font-display text-xl text-on-surface">{stat.value}</span>
-              <span className="font-label text-[9px] uppercase text-on-surface-variant">{stat.label}</span>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex flex-col items-center gap-1.5 py-3">
+              <Skeleton className="h-6 w-8" />
+              <Skeleton className="h-2.5 w-14" />
             </div>
           ))}
         </Card>
+      ) : (
+        matches.length > 0 && (
+          <Card className="grid grid-cols-4 divide-x divide-outline-variant p-0">
+            {[
+              { label: 'Juegos', value: matchStats.played },
+              { label: 'Empates', value: matchStats.draws },
+              { label: 'Goles', value: matchStats.goals },
+              { label: 'Promedio', value: matchStats.avg.toFixed(1) },
+            ].map((stat) => (
+              <div key={stat.label} className="flex flex-col items-center gap-0.5 py-3 text-center">
+                <span className="font-display text-xl text-on-surface">{stat.value}</span>
+                <span className="font-label text-[9px] uppercase text-on-surface-variant">{stat.label}</span>
+              </div>
+            ))}
+          </Card>
+        )
       )}
 
-      {matches.length === 0 && <Card className="py-10 text-center text-sm text-on-surface-variant">Todavía no hay partidos cargados.</Card>}
+      {dataReady && matches.length === 0 && (
+        <Card className="py-10 text-center text-sm text-on-surface-variant">Todavía no hay partidos cargados.</Card>
+      )}
 
-      {stageView === 'fecha' ? (
+      {!dataReady ? (
+        <div className="space-y-3">
+          <Skeleton className="h-3 w-20" />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <MatchCardSkeleton key={i} />
+            ))}
+          </div>
+        </div>
+      ) : stageView === 'fecha' ? (
         fechaGroups.length > 0 ? (
           <div className="space-y-6">
             <h3 className="font-display text-xl font-bold text-on-surface">Fechas de liga</h3>

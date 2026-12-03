@@ -5,6 +5,7 @@ import { Icon } from '../../components/common/Icon';
 import { TeamBadge } from '../../components/common/TeamBadge';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { Skeleton, SkeletonCircle } from '../../components/common/Skeleton';
 import { TeamDetailModal } from '../../components/teams/TeamDetailModal';
 import { TeamFormModal } from '../../components/teams/TeamFormModal';
 import { useCurrentUser } from '../../store/useAuthStore';
@@ -55,7 +56,9 @@ export default function EquiposPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-display text-2xl font-bold text-on-surface">Equipos</h2>
-          <p className="text-sm text-on-surface-variant">{teams.length} equipos inscritos en el torneo</p>
+          <p className="text-sm text-on-surface-variant">
+            {teamsLoaded ? `${teams.length} equipos inscritos en el torneo` : <Skeleton className="h-4 w-48" />}
+          </p>
         </div>
         {currentUser && (
           <Button
@@ -69,7 +72,17 @@ export default function EquiposPage() {
         )}
       </div>
 
-      {teams.length === 0 ? (
+      {!teamsLoaded ? (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Card key={i} className="flex flex-col items-center gap-2 text-center">
+              <SkeletonCircle size={64} />
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-3 w-20" />
+            </Card>
+          ))}
+        </div>
+      ) : teams.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 py-10 text-center text-on-surface-variant">
           <Icon name="shield" className="text-3xl" />
           Todavía no cargaste ningún equipo.
@@ -113,11 +126,14 @@ export default function EquiposPage() {
               >
                 <Icon name="group" /> {team.playerIds.length} jugadores
               </button>
-              {team.playerIds.length > 0 && (
-                <button onClick={() => setViewingTeam(team)} className="line-clamp-2 text-xs text-on-surface-variant hover:underline">
-                  {team.playerIds.map(playerName).join(', ')}
-                </button>
-              )}
+              {team.playerIds.length > 0 &&
+                (playersLoaded ? (
+                  <button onClick={() => setViewingTeam(team)} className="line-clamp-2 text-xs text-on-surface-variant hover:underline">
+                    {team.playerIds.map(playerName).join(', ')}
+                  </button>
+                ) : (
+                  <Skeleton className="h-3 w-28" />
+                ))}
             </Card>
           ))}
         </div>

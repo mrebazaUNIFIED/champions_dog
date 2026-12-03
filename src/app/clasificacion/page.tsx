@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { Card } from '../../components/common/Card';
+import { Skeleton, SkeletonCircle } from '../../components/common/Skeleton';
 import { TeamBadge } from '../../components/common/TeamBadge';
 import { useMatchesStore } from '../../store/useMatchesStore';
 import { useTeamsStore } from '../../store/useTeamsStore';
@@ -62,7 +63,49 @@ export default function ClasificacionPage() {
       </div>
 
       <Card className="overflow-x-auto p-0">
-        {teams.length === 0 ? (
+        {!teamsLoaded || !matchesLoaded ? (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-outline-variant text-left text-xs uppercase tracking-wide text-on-surface-variant">
+                <th className="px-4 py-3">Pos</th>
+                <th className="px-4 py-3">Equipo</th>
+                <th className="px-3 py-3 text-center">PTS</th>
+                <th className="px-3 py-3 text-center">J</th>
+                <th className="px-3 py-3 text-center">G</th>
+                <th className="px-3 py-3 text-center">E</th>
+                <th className="px-3 py-3 text-center">P</th>
+                <th className="px-3 py-3 text-center">GF</th>
+                <th className="px-3 py-3 text-center">GC</th>
+                <th className="px-3 py-3 text-center">DIF</th>
+                <th className="px-3 py-3 text-center">%</th>
+                <th className="px-3 py-3 text-center">Últimos 5</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <tr key={i} className="border-b border-outline-variant last:border-0">
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-4" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <SkeletonCircle size={24} />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                  </td>
+                  {Array.from({ length: 9 }).map((__, j) => (
+                    <td key={j} className="px-3 py-3 text-center">
+                      <Skeleton className="mx-auto h-4 w-6" />
+                    </td>
+                  ))}
+                  <td className="px-3 py-3">
+                    <Skeleton className="mx-auto h-5 w-24" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : teams.length === 0 ? (
           <p className="p-6 text-center text-sm text-on-surface-variant">Todavía no hay equipos cargados.</p>
         ) : (
           <table className="w-full text-sm">

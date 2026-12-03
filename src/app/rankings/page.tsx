@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { Card, CardTitle } from '../../components/common/Card';
+import { Skeleton, SkeletonCircle } from '../../components/common/Skeleton';
 import { TeamBadge } from '../../components/common/TeamBadge';
 import { useMatchesStore } from '../../store/useMatchesStore';
 import { usePlayersStore } from '../../store/usePlayersStore';
@@ -40,6 +41,7 @@ export default function RankingsPage() {
 
   const scorers = topScorers(matches);
   const cards = cardTally(matches);
+  const dataReady = matchesLoaded && teamsLoaded && playersLoaded;
 
   function playerName(id: string) {
     return players.find((p) => p.id === id)?.fullName ?? '—';
@@ -64,8 +66,20 @@ export default function RankingsPage() {
             <CardTitle>Goleadores</CardTitle>
           </div>
           <div className="divide-y divide-outline-variant">
-            {scorers.length === 0 && <p className="px-5 py-6 text-sm text-on-surface-variant">Todavía no hay goles cargados.</p>}
-            {scorers.map((s, i) => {
+            {!dataReady &&
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                  <Skeleton className="h-5 w-4" />
+                  <SkeletonCircle size={44} />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Skeleton className="h-3.5 w-32" />
+                    <Skeleton className="h-3 w-20" />
+                  </div>
+                  <Skeleton className="h-6 w-6" />
+                </div>
+              ))}
+            {dataReady && scorers.length === 0 && <p className="px-5 py-6 text-sm text-on-surface-variant">Todavía no hay goles cargados.</p>}
+            {dataReady && scorers.map((s, i) => {
               const t = team(s.teamId);
               return (
                 <div key={s.playerId} className="flex items-center gap-3 px-5 py-3.5">
@@ -95,8 +109,20 @@ export default function RankingsPage() {
             <CardTitle>Sanciones</CardTitle>
           </div>
           <div className="divide-y divide-outline-variant">
-            {cards.length === 0 && <p className="px-5 py-6 text-sm text-on-surface-variant">Todavía no hay tarjetas cargadas.</p>}
-            {cards.map((c, i) => {
+            {!dataReady &&
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                  <Skeleton className="h-5 w-4" />
+                  <SkeletonCircle size={44} />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Skeleton className="h-3.5 w-32" />
+                    <Skeleton className="h-3 w-20" />
+                  </div>
+                  <Skeleton className="h-6 w-10" />
+                </div>
+              ))}
+            {dataReady && cards.length === 0 && <p className="px-5 py-6 text-sm text-on-surface-variant">Todavía no hay tarjetas cargadas.</p>}
+            {dataReady && cards.map((c, i) => {
               const t = team(c.teamId);
               return (
                 <div key={c.playerId} className="flex items-center gap-3 px-5 py-3.5">

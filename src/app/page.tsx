@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { Icon } from '../components/common/Icon';
 import { Card } from '../components/common/Card';
 import { MedalIcon, TrophyIcon } from '../components/common/PrizeIcons';
+import { Skeleton, SkeletonCircle } from '../components/common/Skeleton';
 import { TeamBadge } from '../components/common/TeamBadge';
 import { useTeamsStore } from '../store/useTeamsStore';
 import { useTournamentInfoStore } from '../store/useTournamentInfoStore';
@@ -80,27 +81,43 @@ export default function DashboardPage() {
         </div>
 
         <div className="px-6 pb-6 pt-16">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-on-surface sm:text-4xl">{info.name}</h2>
+          {infoLoaded ? (
+            <h2 className="font-display text-3xl font-bold tracking-tight text-on-surface sm:text-4xl">{info.name}</h2>
+          ) : (
+            <Skeleton className="h-9 w-72 max-w-full" />
+          )}
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {period && (
-              <div className="flex flex-col items-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-center">
-                <Icon name="calendar_month" className="text-xl text-primary-fixed-dim" />
-                <p className="font-label text-[10px] uppercase text-on-surface-variant">Período</p>
-                <p className="text-sm font-medium text-on-surface">{period}</p>
-              </div>
-            )}
-            <div className="flex flex-col items-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-center">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary-container" />
-              <p className="font-label text-[10px] uppercase text-on-surface-variant">Estado</p>
-              <p className="text-sm font-medium text-on-surface">{TOURNAMENT_STATUS_LABELS[info.status]}</p>
-            </div>
-            {info.organizer && (
-              <div className="flex flex-col items-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-center">
-                <Icon name="person" className="text-xl text-primary-fixed-dim" />
-                <p className="font-label text-[10px] uppercase text-on-surface-variant">Organizador</p>
-                <p className="text-sm font-medium text-on-surface">{info.organizer}</p>
-              </div>
+            {!infoLoaded ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="flex flex-col items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+                  <Skeleton className="h-5 w-5 rounded-full" />
+                  <Skeleton className="h-2.5 w-14" />
+                  <Skeleton className="h-3.5 w-20" />
+                </div>
+              ))
+            ) : (
+              <>
+                {period && (
+                  <div className="flex flex-col items-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-center">
+                    <Icon name="calendar_month" className="text-xl text-primary-fixed-dim" />
+                    <p className="font-label text-[10px] uppercase text-on-surface-variant">Período</p>
+                    <p className="text-sm font-medium text-on-surface">{period}</p>
+                  </div>
+                )}
+                <div className="flex flex-col items-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-center">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary-container" />
+                  <p className="font-label text-[10px] uppercase text-on-surface-variant">Estado</p>
+                  <p className="text-sm font-medium text-on-surface">{TOURNAMENT_STATUS_LABELS[info.status]}</p>
+                </div>
+                {info.organizer && (
+                  <div className="flex flex-col items-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-center">
+                    <Icon name="person" className="text-xl text-primary-fixed-dim" />
+                    <p className="font-label text-[10px] uppercase text-on-surface-variant">Organizador</p>
+                    <p className="text-sm font-medium text-on-surface">{info.organizer}</p>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -109,9 +126,18 @@ export default function DashboardPage() {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-display text-xl font-bold text-on-surface">Equipos</h3>
-          <p className="text-sm text-on-surface-variant">{teams.length} inscritos</p>
+          {teamsLoaded && <p className="text-sm text-on-surface-variant">{teams.length} inscritos</p>}
         </div>
-        {teams.length === 0 ? (
+        {!teamsLoaded ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex flex-col items-center gap-2 p-2 text-center">
+                <SkeletonCircle size={56} />
+                <Skeleton className="h-3.5 w-16" />
+              </div>
+            ))}
+          </div>
+        ) : teams.length === 0 ? (
           <Card className="flex flex-col items-center gap-2 py-10 text-center text-on-surface-variant">
             <Icon name="shield" className="text-3xl" />
             Todavía no cargaste ningún equipo.
