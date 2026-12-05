@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/common/Icon';
-import { MatchStatusBadge } from '../../components/common/Badges';
+import { MatchStatusBadge, WalkoverBadge } from '../../components/common/Badges';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import { Skeleton, SkeletonCircle } from '../../components/common/Skeleton';
@@ -44,8 +44,9 @@ function MatchCard({
   const referee = referees.find((r) => r.id === m.refereeId);
   return (
     <button onClick={() => onSelect(m.id)} className="pitch-card p-3 text-left transition hover:border-primary/40">
-      <div className="mb-2 flex items-center justify-center">
+      <div className="mb-2 flex flex-wrap items-center justify-center gap-1.5">
         <MatchStatusBadge status={m.status} />
+        {m.walkover && <WalkoverBadge />}
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">

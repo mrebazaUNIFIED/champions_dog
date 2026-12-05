@@ -333,7 +333,9 @@ export function MatchDetailModal({ matchId, onClose }: Props) {
 
         <div className="rounded-xl border border-outline-variant p-4">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Resultado por reclamo (W.O.)</p>
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+              <Icon name="gavel" className="text-sm" /> Resultado por reclamo (W.O.)
+            </p>
             {canEdit && (
               <label className="flex shrink-0 items-center gap-2 text-xs text-on-surface-variant">
                 <input

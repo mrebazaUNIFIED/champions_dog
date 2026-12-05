@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { Icon } from '../common/Icon';
-import { MatchStatusBadge } from '../common/Badges';
+import { MatchStatusBadge, WalkoverBadge } from '../common/Badges';
 import { TeamBadge } from '../common/TeamBadge';
 import { matchScore, type Match, type TournamentTeam } from '../../types';
 
@@ -54,8 +54,9 @@ export function KnockoutBracket({ matches, teams, onSelect }: Props) {
           highlight ? 'border-l-primary bg-primary/5' : 'border-l-primary/60'
         }`}
       >
-        <div className="mb-2 flex justify-center">
+        <div className="mb-2 flex flex-wrap justify-center gap-1.5">
           <MatchStatusBadge status={m.status} />
+          {m.walkover && <WalkoverBadge />}
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-2">
