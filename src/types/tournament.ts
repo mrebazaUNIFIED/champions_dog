@@ -37,6 +37,17 @@ export const MATCH_STAGE_LABELS: Record<MatchStage, string> = {
 
 export const KNOCKOUT_ROUND_PRESETS = ['Semifinal', 'Tercer puesto', 'Final'];
 
+/** Máximo de jugadores "jale" (prestados de otro equipo o invitados) por equipo en un partido. */
+export const MAX_GUEST_PLAYERS_PER_TEAM = 2;
+
+/** Resultado por reclamo/W.O.: se fuerza el marcador (normalmente 3-0) sin cargar goles
+ * reales de jugadores, para cuando el equipo rival no se presentó o perdió un reclamo. */
+export interface MatchWalkover {
+  winnerTeamId: string;
+  winnerScore: number;
+  loserScore: number;
+}
+
 export interface MatchEvent {
   id: string;
   type: MatchEventType;
@@ -61,6 +72,13 @@ export interface Match {
   assistantRefereeId?: string;
   homeLineup: string[];
   awayLineup: string[];
+  /** Jugadores "jale" del local/visitante en este partido puntual (máx. `MAX_GUEST_PLAYERS_PER_TEAM`
+   * cada uno). Sus goles/tarjetas suman al marcador del partido, pero `topScorers`/`cardTally`
+   * los excluyen porque no son del plantel real de ese equipo. */
+  homeGuestPlayerIds?: string[];
+  awayGuestPlayerIds?: string[];
+  /** Si está presente, anula el marcador calculado por goles (ver `matchScore`). */
+  walkover?: MatchWalkover;
   events: MatchEvent[];
   clockStatus: MatchClockStatus;
   /** ISO del último "reanudar"; sólo tiene sentido mientras `clockStatus === 'running'`. */
@@ -113,8 +131,18 @@ export function defaultTournamentInfo(): TournamentInfo {
   };
 }
 
-/** Goles de cada equipo en un partido, contando los eventos `goal`. */
-export function matchScore(match: Pick<Match, 'events' | 'homeTeamId' | 'awayTeamId'>): { home: number; away: number } {
+/** Goles de cada equipo en un partido: si hay un resultado por reclamo/W.O. cargado, ese
+ * marcador manda; si no, se cuentan los eventos `goal`. */
+export function matchScore(
+  match: Pick<Match, 'events' | 'homeTeamId' | 'awayTeamId' | 'walkover'>,
+): { home: number; away: number } {
+  if (match.walkover) {
+    const { winnerTeamId, winnerScore, loserScore } = match.walkover;
+    return winnerTeamId === match.homeTeamId
+      ? { home: winnerScore, away: loserScore }
+      : { home: loserScore, away: winnerScore };
+  }
+
   let home = 0;
   let away = 0;
   for (const event of match.events) {
@@ -203,12 +231,20 @@ export interface PlayerTally {
   count: number;
 }
 
-/** Goleadores: cantidad de goles por jugador, de mayor a menor. */
+/** Si el evento lo metió un jugador "jale" de ese partido, no cuenta para los rankings:
+ * no es parte real del plantel de ese equipo. */
+function isGuestEvent(match: Match, event: MatchEvent): boolean {
+  const guestIds = event.teamId === match.homeTeamId ? match.homeGuestPlayerIds : match.awayGuestPlayerIds;
+  return guestIds?.includes(event.playerId) ?? false;
+}
+
+/** Goleadores: cantidad de goles por jugador, de mayor a menor (sin contar jales). */
 export function topScorers(matches: Match[]): PlayerTally[] {
   const tally = new Map<string, PlayerTally>();
   for (const match of matches) {
     for (const event of match.events) {
       if (event.type !== 'goal') continue;
+      if (isGuestEvent(match, event)) continue;
       const existing = tally.get(event.playerId);
       if (existing) existing.count += 1;
       else tally.set(event.playerId, { playerId: event.playerId, teamId: event.teamId, count: 1 });
@@ -224,12 +260,13 @@ export interface CardTally {
   red: number;
 }
 
-/** Sanciones: tarjetas amarillas y rojas por jugador, de mayor a menor total. */
+/** Sanciones: tarjetas amarillas y rojas por jugador, de mayor a menor total (sin contar jales). */
 export function cardTally(matches: Match[]): CardTally[] {
   const tally = new Map<string, CardTally>();
   for (const match of matches) {
     for (const event of match.events) {
       if (event.type !== 'yellow' && event.type !== 'red') continue;
+      if (isGuestEvent(match, event)) continue;
       const existing = tally.get(event.playerId) ?? { playerId: event.playerId, teamId: event.teamId, yellow: 0, red: 0 };
       if (event.type === 'yellow') existing.yellow += 1;
       else existing.red += 1;

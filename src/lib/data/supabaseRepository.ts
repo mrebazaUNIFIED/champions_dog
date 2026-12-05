@@ -6,6 +6,7 @@ import type {
   MatchClockStatus,
   MatchEvent,
   MatchStage,
+  MatchWalkover,
   Player,
   Position,
   Referee,
@@ -110,6 +111,9 @@ interface MatchRow {
   clock_elapsed_ms: number | null;
   referee_id: string | null;
   assistant_referee_id: string | null;
+  home_guest_player_ids: string[] | null;
+  away_guest_player_ids: string[] | null;
+  walkover: MatchWalkover | null;
   created_at: string;
   updated_at: string;
 }
@@ -135,6 +139,9 @@ export function rowToMatch(row: MatchRow): Match {
     clockElapsedMs: row.clock_elapsed_ms ?? 0,
     refereeId: row.referee_id ?? undefined,
     assistantRefereeId: row.assistant_referee_id ?? undefined,
+    homeGuestPlayerIds: row.home_guest_player_ids ?? undefined,
+    awayGuestPlayerIds: row.away_guest_player_ids ?? undefined,
+    walkover: row.walkover ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -157,6 +164,9 @@ function matchToRow(match: Match): MatchRow {
     clock_elapsed_ms: match.clockElapsedMs,
     referee_id: match.refereeId ?? null,
     assistant_referee_id: match.assistantRefereeId ?? null,
+    home_guest_player_ids: match.homeGuestPlayerIds ?? null,
+    away_guest_player_ids: match.awayGuestPlayerIds ?? null,
+    walkover: match.walkover ?? null,
     created_at: match.createdAt,
     updated_at: match.updatedAt,
   };

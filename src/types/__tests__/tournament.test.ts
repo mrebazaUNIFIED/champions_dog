@@ -51,6 +51,18 @@ describe('matchScore', () => {
     });
     expect(matchScore(match)).toEqual({ home: 2, away: 1 });
   });
+
+  it('si hay un reclamo/W.O. cargado, ese marcador manda sobre los goles', () => {
+    const home = makeTeam();
+    const away = makeTeam();
+    const match = makeMatch({
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      events: [{ id: 'e1', type: 'goal', teamId: home.id, playerId: 'p1', createdAt: '' }],
+      walkover: { winnerTeamId: away.id, winnerScore: 3, loserScore: 0 },
+    });
+    expect(matchScore(match)).toEqual({ home: 0, away: 3 });
+  });
 });
 
 describe('computeStandings', () => {
@@ -106,6 +118,24 @@ describe('computeStandings', () => {
     expect(byId[a.id]).toMatchObject({ points: 0, played: 0 });
     expect(byId[b.id]).toMatchObject({ points: 0, played: 0 });
   });
+
+  it('un partido ganado por reclamo/W.O. suma como cualquier victoria, con el marcador forzado', () => {
+    const a = makeTeam();
+    const b = makeTeam();
+
+    const walkover = makeMatch({
+      homeTeamId: a.id,
+      awayTeamId: b.id,
+      status: 'finished',
+      walkover: { winnerTeamId: a.id, winnerScore: 3, loserScore: 0 },
+    });
+
+    const standings = computeStandings([a, b], [walkover]);
+    const byId = Object.fromEntries(standings.map((s) => [s.teamId, s]));
+
+    expect(byId[a.id]).toMatchObject({ points: 3, played: 1, won: 1, goalsFor: 3, goalsAgainst: 0 });
+    expect(byId[b.id]).toMatchObject({ points: 0, played: 1, lost: 1, goalsFor: 0, goalsAgainst: 3 });
+  });
 });
 
 describe('topScorers', () => {
@@ -126,6 +156,21 @@ describe('topScorers', () => {
       { playerId: 'p2', teamId: away.id, count: 1 },
     ]);
   });
+
+  it('no cuenta los goles de un jugador "jale" (prestado) en ese partido', () => {
+    const home = makeTeam();
+    const away = makeTeam();
+    const match = makeMatch({
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeGuestPlayerIds: ['jale-1'],
+      events: [
+        { id: 'e1', type: 'goal', teamId: home.id, playerId: 'jale-1', createdAt: '' },
+        { id: 'e2', type: 'goal', teamId: home.id, playerId: 'p1', createdAt: '' },
+      ],
+    });
+    expect(topScorers([match])).toEqual([{ playerId: 'p1', teamId: home.id, count: 1 }]);
+  });
 });
 
 describe('cardTally', () => {
@@ -144,5 +189,17 @@ describe('cardTally', () => {
     const tally = cardTally([match]);
     expect(tally.find((t) => t.playerId === 'p1')).toEqual({ playerId: 'p1', teamId: home.id, yellow: 2, red: 0 });
     expect(tally.find((t) => t.playerId === 'p2')).toEqual({ playerId: 'p2', teamId: away.id, yellow: 0, red: 1 });
+  });
+
+  it('no cuenta las tarjetas de un jugador "jale" (prestado) en ese partido', () => {
+    const home = makeTeam();
+    const away = makeTeam();
+    const match = makeMatch({
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      awayGuestPlayerIds: ['jale-1'],
+      events: [{ id: 'e1', type: 'red', teamId: away.id, playerId: 'jale-1', createdAt: '' }],
+    });
+    expect(cardTally([match])).toEqual([]);
   });
 });
