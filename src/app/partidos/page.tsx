@@ -125,6 +125,7 @@ export default function PartidosPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [stageView, setStageView] = useState<'fecha' | 'eliminatoria'>('fecha');
+  const [fechaFilter, setFechaFilter] = useState<number | 'all'>('all');
 
   useEffect(() => {
     if (!teamsLoaded) void loadTeams();
@@ -162,6 +163,11 @@ export default function PartidosPage() {
     return [...groups.entries()].sort((a, b) => a[0] - b[0]);
   }, [matches]);
 
+  const visibleFechaGroups = useMemo(
+    () => (fechaFilter === 'all' ? fechaGroups : fechaGroups.filter(([n]) => n === fechaFilter)),
+    [fechaGroups, fechaFilter],
+  );
+
   const knockoutMatches = useMemo(() => matches.filter((m) => m.stage === 'eliminatoria'), [matches]);
 
   const nextFechaNumber = useMemo(() => {
@@ -190,6 +196,20 @@ export default function PartidosPage() {
             <option value="fecha">Fechas de liga</option>
             <option value="eliminatoria">Fase eliminatoria</option>
           </select>
+          {stageView === 'fecha' && fechaGroups.length > 0 && (
+            <select
+              value={fechaFilter}
+              onChange={(e) => setFechaFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+              className="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm font-medium text-on-surface outline-none focus:border-primary"
+            >
+              <option value="all">Todas las fechas</option>
+              {fechaGroups.map(([n]) => (
+                <option key={n} value={n}>
+                  Fecha {n}
+                </option>
+              ))}
+            </select>
+          )}
           {currentUser && (
             <Button onClick={() => setAddOpen(true)} disabled={teams.length < 2}>
               <Icon name="add" /> Agregar partido
@@ -239,10 +259,10 @@ export default function PartidosPage() {
           </div>
         </div>
       ) : stageView === 'fecha' ? (
-        fechaGroups.length > 0 ? (
+        visibleFechaGroups.length > 0 ? (
           <div className="space-y-6">
             <h3 className="font-display text-xl font-bold text-on-surface">Fechas de liga</h3>
-            {fechaGroups.map(([n, group]) => (
+            {visibleFechaGroups.map(([n, group]) => (
               <div key={n} className="space-y-3">
                 <p className="font-label text-xs uppercase tracking-wide text-on-surface-variant">Fecha {n}</p>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
