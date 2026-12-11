@@ -13,9 +13,13 @@ interface Props {
   teams: TournamentTeam[];
   referees: Referee[];
   nextFechaNumber: number;
+  /** Para abrir el modal ya con la etapa/ronda elegidas (ej. desde un casillero vacío del
+   * diagrama de llave). Se aplican al abrir y se ignoran si vuelve a abrirse sin esto. */
+  initialStage?: MatchStage;
+  initialRound?: string;
 }
 
-export function AddMatchModal({ open, onClose, onSubmit, teams, referees, nextFechaNumber }: Props) {
+export function AddMatchModal({ open, onClose, onSubmit, teams, referees, nextFechaNumber, initialStage, initialRound }: Props) {
   const [stage, setStage] = useState<MatchStage>('fecha');
   const [fechaNumber, setFechaNumber] = useState(nextFechaNumber);
   const [round, setRound] = useState(KNOCKOUT_ROUND_PRESETS[0]);
@@ -29,9 +33,9 @@ export function AddMatchModal({ open, onClose, onSubmit, teams, referees, nextFe
 
   useEffect(() => {
     if (open) {
-      setStage('fecha');
+      setStage(initialStage ?? 'fecha');
       setFechaNumber(nextFechaNumber);
-      setRound(KNOCKOUT_ROUND_PRESETS[0]);
+      setRound(initialRound ?? KNOCKOUT_ROUND_PRESETS[0]);
       setHomeTeamId(teams[0]?.id ?? '');
       setAwayTeamId(teams[1]?.id ?? '');
       setScheduledAt('');
@@ -39,7 +43,7 @@ export function AddMatchModal({ open, onClose, onSubmit, teams, referees, nextFe
       setAssistantRefereeId('');
       setError(null);
     }
-  }, [open, nextFechaNumber, teams]);
+  }, [open, nextFechaNumber, teams, initialStage, initialRound]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

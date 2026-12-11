@@ -10,13 +10,16 @@ interface Props {
   matches: Match[];
   teams: TournamentTeam[];
   onSelect: (matchId: string) => void;
+  /** Si se pasa, los casilleros vacíos ("Por definir") se pueden tocar para crear ese
+   * partido ya con la ronda precargada. Se omite para usuarios sin sesión. */
+  onCreate?: (round: string) => void;
 }
 
 /** Diagrama de llave: siempre muestra 2 semifinales conectadas por líneas a una Final,
  * con casilleros "por definir" si todavía no se cargó el partido. El tercer puesto (si
  * existe) va aparte, debajo. En mobile se apilan sin líneas (las líneas no se adaptan bien
  * a columna única). */
-export function KnockoutBracket({ matches, teams, onSelect }: Props) {
+export function KnockoutBracket({ matches, teams, onSelect, onCreate }: Props) {
   function team(id: string) {
     return teams.find((t) => t.id === id);
   }
@@ -33,8 +36,19 @@ export function KnockoutBracket({ matches, teams, onSelect }: Props) {
   const finalMatch = sorted.find((m) => m.phase === 'Final') ?? null;
   const thirdPlace = sorted.filter((m) => m.phase === 'Tercer puesto');
 
-  function Slot({ m, placeholder, highlight }: { m: Match | null; placeholder: string; highlight?: boolean }) {
+  function Slot({ m, placeholder, round, highlight }: { m: Match | null; placeholder: string; round: string; highlight?: boolean }) {
     if (!m) {
+      if (onCreate) {
+        return (
+          <button
+            onClick={() => onCreate(round)}
+            className="flex w-56 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary/40 bg-surface-container-lowest/60 px-3 py-6 text-center transition hover:border-primary hover:bg-primary/5"
+          >
+            <Icon name="add_circle" className="text-xl text-primary" />
+            <span className="text-xs font-medium text-primary">Agregar {round.toLowerCase()}</span>
+          </button>
+        );
+      }
       return (
         <div className="flex w-56 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest/60 px-3 py-6 text-center">
           <Icon name="help_outline" className="text-xl text-on-surface-variant" />
@@ -97,11 +111,11 @@ export function KnockoutBracket({ matches, teams, onSelect }: Props) {
         <div className="flex flex-col justify-between gap-10">
           <div className="flex flex-col items-center gap-2">
             <p className="font-label text-xs uppercase tracking-wide text-on-surface-variant">Semifinal 1</p>
-            <Slot m={semifinals[0] ?? null} placeholder="Por definir" />
+            <Slot m={semifinals[0] ?? null} placeholder="Por definir" round="Semifinal" />
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="font-label text-xs uppercase tracking-wide text-on-surface-variant">Semifinal 2</p>
-            <Slot m={semifinals[1] ?? null} placeholder="Por definir" />
+            <Slot m={semifinals[1] ?? null} placeholder="Por definir" round="Semifinal" />
           </div>
         </div>
 
@@ -112,7 +126,7 @@ export function KnockoutBracket({ matches, teams, onSelect }: Props) {
 
         <div className="flex flex-col items-center justify-center gap-2">
           <p className="font-label text-xs uppercase tracking-wide text-primary">Final</p>
-          <Slot m={finalMatch} placeholder="Por definir" highlight />
+          <Slot m={finalMatch} placeholder="Por definir" round="Final" highlight />
         </div>
       </div>
 
@@ -120,27 +134,34 @@ export function KnockoutBracket({ matches, teams, onSelect }: Props) {
       <div className="flex flex-col items-center gap-4 lg:hidden">
         <div className="flex flex-col items-center gap-2">
           <p className="font-label text-xs uppercase tracking-wide text-on-surface-variant">Semifinal 1</p>
-          <Slot m={semifinals[0] ?? null} placeholder="Por definir" />
+          <Slot m={semifinals[0] ?? null} placeholder="Por definir" round="Semifinal" />
         </div>
         <div className="flex flex-col items-center gap-2">
           <p className="font-label text-xs uppercase tracking-wide text-on-surface-variant">Semifinal 2</p>
-          <Slot m={semifinals[1] ?? null} placeholder="Por definir" />
+          <Slot m={semifinals[1] ?? null} placeholder="Por definir" round="Semifinal" />
         </div>
         <div className="flex flex-col items-center gap-2">
           <p className="font-label text-xs uppercase tracking-wide text-primary">Final</p>
-          <Slot m={finalMatch} placeholder="Por definir" highlight />
+          <Slot m={finalMatch} placeholder="Por definir" round="Final" highlight />
         </div>
       </div>
 
-      {thirdPlace.length > 0 && (
+      {thirdPlace.length > 0 ? (
         <div className="flex flex-col items-center gap-3 border-t border-dashed border-outline-variant pt-6">
           <p className="font-label text-xs uppercase tracking-wide text-on-surface-variant">Tercer puesto</p>
           <div className="flex flex-wrap justify-center gap-4">
             {thirdPlace.map((m) => (
-              <Slot key={m.id} m={m} placeholder="Por definir" />
+              <Slot key={m.id} m={m} placeholder="Por definir" round="Tercer puesto" />
             ))}
           </div>
         </div>
+      ) : (
+        onCreate && (
+          <div className="flex flex-col items-center gap-3 border-t border-dashed border-outline-variant pt-6">
+            <p className="font-label text-xs uppercase tracking-wide text-on-surface-variant">Tercer puesto</p>
+            <Slot m={null} placeholder="Por definir" round="Tercer puesto" />
+          </div>
+        )
       )}
     </div>
   );

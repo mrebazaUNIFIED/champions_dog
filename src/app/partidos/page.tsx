@@ -123,9 +123,15 @@ export default function PartidosPage() {
   const currentUser = useCurrentUser();
 
   const [addOpen, setAddOpen] = useState(false);
+  const [addPrefillRound, setAddPrefillRound] = useState<string | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [stageView, setStageView] = useState<'fecha' | 'eliminatoria'>('fecha');
   const [fechaFilter, setFechaFilter] = useState<number | 'all'>('all');
+
+  function openAddMatch(round?: string) {
+    setAddPrefillRound(round ?? null);
+    setAddOpen(true);
+  }
 
   useEffect(() => {
     if (!teamsLoaded) void loadTeams();
@@ -211,7 +217,7 @@ export default function PartidosPage() {
             </select>
           )}
           {currentUser && (
-            <Button onClick={() => setAddOpen(true)} disabled={teams.length < 2}>
+            <Button onClick={() => openAddMatch()} disabled={teams.length < 2}>
               <Icon name="add" /> Agregar partido
             </Button>
           )}
@@ -282,7 +288,12 @@ export default function PartidosPage() {
         <div className="space-y-3">
           <h3 className="font-display text-xl font-bold text-on-surface">Fase eliminatoria</h3>
           <Card>
-            <KnockoutBracket matches={knockoutMatches} teams={teams} onSelect={setSelectedMatchId} />
+            <KnockoutBracket
+              matches={knockoutMatches}
+              teams={teams}
+              onSelect={setSelectedMatchId}
+              onCreate={currentUser ? openAddMatch : undefined}
+            />
           </Card>
         </div>
       )}
@@ -293,6 +304,8 @@ export default function PartidosPage() {
         teams={teams}
         referees={referees}
         nextFechaNumber={nextFechaNumber}
+        initialStage={addPrefillRound ? 'eliminatoria' : 'fecha'}
+        initialRound={addPrefillRound ?? undefined}
         onSubmit={async (input) => {
           await addMatch(input);
         }}
